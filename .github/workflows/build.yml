@@ -1,0 +1,58 @@
+name: Build ATS MUSIC APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p keystore
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > keystore/ats-music.jks
+            echo "ATS_KEY_PASS=$KEYSTORE_PASS" >> $GITHUB_ENV
+          else
+            echo "::warning::KEYSTORE_B64 secret नाही – तात्पुरती key"
+            keytool -genkeypair -keystore keystore/ats-music.jks -alias atsmusic -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass atsmusic123 -keypass atsmusic123 -dname "CN=ATS Music, O=ATS, C=IN"
+          fi
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk ATS-Music.apk
+
+      - name: Upload (Actions artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATS-Music-APK
+          path: ATS-Music.apk
+
+      - name: Release (थेट APK डाउनलोडसाठी)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ATS MUSIC v1.0.${{ github.run_number }}
+          files: ATS-Music.apk
