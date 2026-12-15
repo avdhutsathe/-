@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:singleLine="true"
-                android:text="ATS MUSIC"
+                android:text="शिव शक्ती"
                 android:textColor="@color/ink"
                 android:textSize="24sp"
                 android:textStyle="bold" />

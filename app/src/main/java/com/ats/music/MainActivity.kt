@@ -185,17 +185,17 @@ class MainActivity : AppCompatActivity() {
             tabs.checkedButtonId == R.id.tabFolders -> {
                 shownSongs = filtered
                 rows = filtered.groupBy { it.folder }.map { (k, v) -> Row.F(k, v) }.sortedByDescending { it.songs.size }
-                title.text = "ATS MUSIC"; btnUp.visibility = View.GONE
+                title.text = getString(R.string.app_name); btnUp.visibility = View.GONE
             }
             tabs.checkedButtonId == R.id.tabRecent -> {
                 shownSongs = filtered.sortedByDescending { it.added }
                 rows = shownSongs.map { Row.S(it) }
-                title.text = "ATS MUSIC"; btnUp.visibility = View.GONE
+                title.text = getString(R.string.app_name); btnUp.visibility = View.GONE
             }
             else -> {
                 shownSongs = filtered
                 rows = filtered.map { Row.S(it) }
-                title.text = "ATS MUSIC"; btnUp.visibility = View.GONE
+                title.text = getString(R.string.app_name); btnUp.visibility = View.GONE
             }
         }
         subtitle.text = "${shownSongs.size} गाणी · स्क्रीन लॉक केली तरी चालू राहतात"
